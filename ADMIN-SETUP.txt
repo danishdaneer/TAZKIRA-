@@ -1,0 +1,8 @@
+TAZKIRA ADMIN SETUP
+
+The admin account already exists; do NOT create another account.
+Open /admin.html on the deployed site and sign in with danishkhanch786@gmail.com and the existing Supabase password. On successful sign-in, the page calls the email-restricted claim-tazkira-admin Edge Function. It assigns app_metadata.role=tazkira_admin server-side, refreshes the session, and opens the dashboard.
+
+No service-role/secret key is included in browser files. The Edge Function uses Supabase server environment variables.
+
+If you do not know the existing password, use Forgot password from the Supabase Auth login flow / password reset process; do not create a duplicate user.
