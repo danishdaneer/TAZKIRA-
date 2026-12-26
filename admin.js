@@ -57,6 +57,31 @@
     if(file&&previousMedia?.media_path){const {error:cleanupError}=await client.storage.from(previousMedia.storage_bucket||'site-public').remove([previousMedia.media_path]);if(cleanupError)say('postError','Story saved, but previous media cleanup failed: '+cleanupError.message);}
     $('postForm').hidden=true;clearPost();await loadPosts();await loadAll();
   });
+
+  function publicMediaUrl(bucket,path){const {data}=client.storage.from(bucket||'site-public').getPublicUrl(path);return data?.publicUrl||'';}
+  let previewObjectUrl=null;
+  function closePreview(){if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}$('previewMedia').innerHTML='';$('storyPreview').hidden=true;}
+  $('closePreview').addEventListener('click',closePreview);
+  $('storyPreview').addEventListener('click',e=>{if(e.target===$('storyPreview'))closePreview();});
+  $('previewPost').addEventListener('click',async()=>{
+    const title=$('postTitle').value.trim()||'Untitled story';
+    $('previewHeading').textContent=title;
+    $('previewCategory').textContent=$('postCategory').selectedOptions[0]?.textContent||'Story';
+    $('previewBody').textContent=$('postContent').value;
+    $('previewHindi').textContent=$('postContentHi').value;
+    $('previewHindi').hidden=!$('postContentHi').value.trim();
+    const media=$('previewMedia');media.innerHTML='';
+    const file=$('postMedia').files[0];
+    let url='',type='';
+    if(file){previewObjectUrl=URL.createObjectURL(file);url=previewObjectUrl;type=file.type.startsWith('video/')?'video':'image';}
+    else if($('postId').value){
+      const {data,error}=await client.from('posts').select('media_path,media_type,storage_bucket').eq('id',$('postId').value).single();
+      if(error){say('postError','Preview could not load media: '+error.message);return;}
+      if(data?.media_path){url=publicMediaUrl(data.storage_bucket,data.media_path);type=data.media_type||'image';}
+    }
+    if(url){const el=document.createElement(type==='video'?'video':'img');el.src=url;if(type==='video'){el.controls=true;el.preload='metadata';}else{el.alt=title;}media.appendChild(el);}
+    $('storyPreview').hidden=false;
+  });
   async function loadProfile(){const {data,error}=await client.from('site_profile').select('*').limit(1).single();if(error){say('profileError',error.message);return;} $('siteName').value=data.site_name||'TAZKIRA';$('byline').value=data.byline||'by Danish Daneer';$('tagline').value=data.tagline||'A life in stories';$('displayName').value=data.display_name||'Danish Daneer';$('bioEn').value=data.bio_en||'';$('bioHi').value=data.bio_hi||'';$('profileForm').dataset.id=data.id;}
   $('profileForm').addEventListener('submit',async e=>{e.preventDefault();const payload={site_name:$('siteName').value.trim(),byline:$('byline').value.trim(),tagline:$('tagline').value.trim(),display_name:$('displayName').value.trim(),bio_en:$('bioEn').value,bio_hi:$('bioHi').value,updated_at:new Date().toISOString()};const {error}=await client.from('site_profile').update(payload).eq('id',$('profileForm').dataset.id);say('profileError',error?error.message:'Profile saved.');});
   async function renderMessages(table,target){const {data,error}=await client.from(table).select('*').order('created_at',{ascending:false}).limit(100);if(error){$(target).textContent=error.message;return;}$(target).innerHTML=data.length?data.map(m=>`<article class="item"><strong>${esc(m.sender_name||'Visitor')} — ${esc(m.subject||m.feedback_type||'Message')}</strong><small>${esc(m.sender_email||'')} · ${m.created_at?new Date(m.created_at).toLocaleString():''}</small><p>${esc(m.message||'')}</p><small>Status: ${esc(m.status||'new')}</small></article>`).join(''):'Nothing here yet.';}
