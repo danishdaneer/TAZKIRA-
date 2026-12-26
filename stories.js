@@ -1,21 +1,20 @@
 (() => {
-  const grid=document.getElementById('publishedStories');
-  if(!grid||!window.supabase)return;
-  const db=window.supabase.createClient(window.TAZKIRA_SUPABASE_URL,window.TAZKIRA_SUPABASE_PUBLISHABLE_KEY);
-  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  async function load(){
-    const {data,error}=await db.from('posts').select('id,title_en,content_en,published_at,created_at,media_path,media_type,storage_bucket').eq('status','published').order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(30);
-    if(error||!data||!data.length)return;
-    grid.innerHTML=data.map(p=>{
-      let media='';
-      if(p.media_path&&p.media_type){
-        const {data:u}=db.storage.from(p.storage_bucket||'site-public').getPublicUrl(p.media_path);
-        if(u&&u.publicUrl)media=p.media_type==='video'?'<video class="story-media" controls preload="metadata" playsinline src="'+esc(u.publicUrl)+'"></video>':'<img class="story-media" loading="lazy" src="'+esc(u.publicUrl)+'" alt="'+esc(p.title_en)+'">';
-      }
-      const d=p.published_at||p.created_at;
-      const date=d?new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase():'';
-      return '<article class="story-card">'+media+'<p class="date">'+esc(date)+'</p><h3>'+esc(p.title_en||'Untitled')+'</h3><p class="story-copy">'+esc(p.content_en||'')+'</p></article>';
-    }).join('');
-  }
-  load();
+ const grid=document.getElementById('publishedStories'), photoGrid=document.getElementById('photoJournal');
+ if(!window.supabase||!grid)return;
+ const db=window.supabase.createClient(window.TAZKIRA_SUPABASE_URL,window.TAZKIRA_SUPABASE_PUBLISHABLE_KEY);
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const publicUrl=(bucket,path)=>db.storage.from(bucket||'site-public').getPublicUrl(path).data.publicUrl;
+ let lang='en';
+ function setLang(next){lang=next;document.documentElement.lang=next;document.querySelectorAll('[data-en][data-hi]').forEach(el=>el.innerHTML=el.dataset[next]);document.getElementById('languageToggle').textContent=next==='en'?'हिन्दी':'English';}
+ document.getElementById('languageToggle')?.addEventListener('click',()=>setLang(lang==='en'?'hi':'en'));
+ const nav=document.querySelector('.topbar nav'), menu=document.getElementById('mobileMenu');
+ menu?.addEventListener('click',()=>{nav.classList.toggle('open');menu.setAttribute('aria-expanded',nav.classList.contains('open')?'true':'false');});
+ nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+ async function loadProfile(){const {data}=await db.from('site_profile').select('bio_en,bio_hi').limit(1).maybeSingle();if(data){if(data.bio_en)document.getElementById('aboutText').textContent=data.bio_en;if(data.bio_hi){const hi=document.getElementById('aboutHindi');hi.textContent=data.bio_hi;hi.hidden=lang!=='hi';}}}
+ function renderCard(p){const media=p.media_path?publicUrl(p.storage_bucket,p.media_path):'';const type=p.media_type||'image';const mediaHtml=media?(type==='video'?'<video class="story-media" controls preload="metadata" playsinline src="'+esc(media)+'"></video>':'<img class="story-media" loading="lazy" src="'+esc(media)+'" alt="'+esc(p.title_en||'Story image')+'">'):'';const d=p.published_at||p.created_at;return '<article class="story-card">'+mediaHtml+(p.featured?'<p class="featured-label">FEATURED</p>':'')+'<p class="date">'+(d?new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase():'')+'</p><h3>'+esc(lang==='hi'&&p.title_hi?p.title_hi:p.title_en||'Untitled')+'</h3><p class="story-copy">'+esc(lang==='hi'&&p.content_hi?p.content_hi:p.content_en||'')+'</p></article>';}
+ async function loadStories(){const {data,error}=await db.from('posts').select('*').eq('status','published').order('featured',{ascending:false}).order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(50);if(error||!data)return;const regular=data.filter(p=>p.category!=='photo_journal');grid.innerHTML=regular.length?regular.map(renderCard).join():'<p class="body-copy">Stories will appear here when published.</p>';const photos=data.filter(p=>p.category==='photo_journal'&&p.media_path);if(photoGrid)photoGrid.innerHTML=photos.length?photos.map(p=>{const u=publicUrl(p.storage_bucket,p.media_path);return '<article class="photo-card">'+(p.media_type==='video'?'<video controls preload="metadata" playsinline src="'+esc(u)+'"></video>':'<img loading="lazy" src="'+esc(u)+'" alt="'+esc(p.title_en||'Photo journal')+'">')+'<p>'+esc(lang==='hi'&&p.title_hi?p.title_hi:p.title_en||'')+'</p><small>'+esc(lang==='hi'&&p.content_hi?p.content_hi:p.content_en||'')+'</small></article>';}).join(''):'<div class="photo-placeholder">PHOTO JOURNAL<br><small>New frames will appear here.</small></div>';}
+ async function loadPersonal(){const {data:sections}=await db.from('personal_sections').select('*').eq('is_visible',true).order('sort_order');if(sections?.length)document.getElementById('personalSections').innerHTML=sections.map(s=>'<article class="personal-section"><h3>'+esc(lang==='hi'&&s.title_hi?s.title_hi:s.title_en||'')+'</h3><p class="body-copy">'+esc(s.content?.[lang]||s.content?.text||'')+'</p></article>').join('');const {data:links}=await db.from('personal_links').select('*').eq('is_visible',true).order('sort_order');if(links?.length)document.getElementById('personalLinks').innerHTML=links.map(l=>'<a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+' ↗</a>').join('');}
+ function wireForm(id,table,statusId){const form=document.getElementById(id),status=document.getElementById(statusId);form?.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('button[type=submit]');btn.disabled=true;status.textContent='Sending…';const payload=Object.fromEntries(new FormData(form).entries());payload.status='unread';const {error}=await db.from(table).insert(payload);btn.disabled=false;if(error){status.textContent='Could not send. Please try again later.';return;}form.reset();status.textContent='Thank you. Your message has been received.';});}
+ wireForm('contactForm','contact_messages','contactStatus');wireForm('feedbackForm','feedback_messages','feedbackStatus');
+ loadProfile();loadStories();loadPersonal();
 })();
