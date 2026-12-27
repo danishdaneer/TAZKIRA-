@@ -25,25 +25,26 @@
     await loadAll();
   });
   $('logout').addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
-  const previewFrame=$('homePreviewFrame');
+  let previewWindow=null;
   $('openHomePreview').addEventListener('click',async()=>{
+    // Open synchronously from the click so mobile browsers do not block the new tab.
+    previewWindow=window.open('about:blank','tazkira-private-preview');
+    if(!previewWindow){say('loginError','Your browser blocked the preview tab. Allow pop-ups for this site and try again.');return;}
+    previewWindow.document.write('<!doctype html><title>Opening TAZKIRA preview…</title><body style="margin:0;background:#11110f;color:#eeeae1;font:16px sans-serif;display:grid;place-items:center;min-height:100vh"><p>Opening your private TAZKIRA preview…</p></body>');
     const {data:{user}}=await client.auth.getUser();
-    if(!user){say('loginError','Please sign in again to preview.');return;}
     const {data:{session}}=await client.auth.getSession();
-    previewFrame.contentWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',session},location.origin);
-    $('homePreview').hidden=false;
-    document.body.classList.add('preview-open');
-    previewFrame.contentWindow.location.reload();
-  });
-  $('closeHomePreview').addEventListener('click',()=>{$('homePreview').hidden=true;document.body.classList.remove('preview-open');});
-  $('previewDesktop').addEventListener('click',()=>{previewFrame.classList.remove('mobile');$('previewDesktop').classList.add('active');$('previewMobile').classList.remove('active');});
-  $('previewMobile').addEventListener('click',()=>{previewFrame.classList.add('mobile');$('previewMobile').classList.add('active');$('previewDesktop').classList.remove('active');});
-  $('refreshHomePreview').addEventListener('click',()=>previewFrame.contentWindow.location.reload());
-  window.addEventListener('message',event=>{
-    if(event.origin!==location.origin||event.source!==previewFrame.contentWindow)return;
-    if(event.data?.type==='TAZKIRA_PREVIEW_READY'){
-      client.auth.getSession().then(({data:{session}})=>previewFrame.contentWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',session},location.origin));
-    }
+    if(!user||!session){previewWindow.close();say('loginError','Please sign in again to preview.');return;}
+    previewWindow.location.href=location.origin+'/?tazkira_admin_preview=1';
+    const sendSession=()=>{if(previewWindow&&!previewWindow.closed)previewWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',session},location.origin);};
+    const onReady=event=>{
+      if(event.origin!==location.origin||event.source!==previewWindow||event.data?.type!=='TAZKIRA_PREVIEW_READY')return;
+      sendSession();
+      window.removeEventListener('message',onReady);
+    };
+    window.addEventListener('message',onReady);
+    // A ready handshake handles the normal case; a short retry covers browsers that
+    // complete navigation before the listener is attached.
+    setTimeout(sendSession,1200);
   });
 
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==b.dataset.tab);if(b.dataset.tab==='posts')loadPosts();if(b.dataset.tab==='profile')loadProfile();if(b.dataset.tab==='layout')loadLayout();if(b.dataset.tab==='messages')loadMessages();}));
