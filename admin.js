@@ -84,8 +84,44 @@
   });
   async function loadProfile(){const {data,error}=await client.from('site_profile').select('*').limit(1).single();if(error){say('profileError',error.message);return;} $('siteName').value=data.site_name||'TAZKIRA';$('byline').value=data.byline||'by Danish Daneer';$('tagline').value=data.tagline||'A life in stories';$('displayName').value=data.display_name||'Danish Daneer';$('bioEn').value=data.bio_en||'';$('bioHi').value=data.bio_hi||'';$('profileForm').dataset.id=data.id;}
   $('profileForm').addEventListener('submit',async e=>{e.preventDefault();const payload={site_name:$('siteName').value.trim(),byline:$('byline').value.trim(),tagline:$('tagline').value.trim(),display_name:$('displayName').value.trim(),bio_en:$('bioEn').value,bio_hi:$('bioHi').value,updated_at:new Date().toISOString()};const {error}=await client.from('site_profile').update(payload).eq('id',$('profileForm').dataset.id);say('profileError',error?error.message:'Profile saved.');});
-  async function loadLayout(){const {data,error}=await client.from('site_content').select('id,content').limit(1).maybeSingle();if(error){say('layoutStatus',error.message);return;}$('layoutForm').dataset.id=data?.id||'';const c=data?.content||{};$('siteContentJson').value=JSON.stringify(c,null,2);$('globalSeoTitle').value=c.seo_title||'TAZKIRA — A life in stories';$('globalSeoDescription').value=c.seo_description||'TAZKIRA — A life in stories, by Danish Daneer.';$('globalSeoKeywords').value=c.seo_keywords||'TAZKIRA, Danish Daneer, personal journal, stories';$('globalCanonical').value=c.canonical_url||location.origin+'/';$('globalOgImage').value=c.og_image_url||'';$('allowIndexing').checked=c.allow_indexing!==false;}
-  $('layoutForm').addEventListener('submit',async e=>{e.preventDefault();let c;try{c=JSON.parse($('siteContentJson').value);}catch(err){say('layoutStatus','Invalid JSON: '+err.message);return;}c.seo_title=$('globalSeoTitle').value.trim();c.seo_description=$('globalSeoDescription').value.trim();c.seo_keywords=$('globalSeoKeywords').value.trim();c.canonical_url=$('globalCanonical').value.trim();c.og_image_url=$('globalOgImage').value.trim();c.allow_indexing=$('allowIndexing').checked;const id=$('layoutForm').dataset.id;const q=id?client.from('site_content').update({content:c,updated_at:new Date().toISOString()}).eq('id',id):client.from('site_content').insert({content:c});const {error}=await q;if(error){say('layoutStatus',error.message);return;}say('layoutStatus','Site content and SEO settings saved.');});
+  const contentFields={
+    heroKicker:'hero_kicker',heroTitleEn:'hero_title_en',heroTitleHi:'hero_title_hi',heroIntroEn:'hero_intro_en',heroIntroHi:'hero_intro_hi',
+    aboutTitleEn:'about_title_en',aboutTitleHi:'about_title_hi',storiesTitleEn:'stories_title_en',storiesTitleHi:'stories_title_hi',storiesIntroEn:'stories_intro_en',storiesIntroHi:'stories_intro_hi',
+    journalTitleEn:'journal_title_en',journalTitleHi:'journal_title_hi',journalIntroEn:'journal_intro_en',journalIntroHi:'journal_intro_hi',
+    interestsTitleEn:'interests_title_en',interestsTitleHi:'interests_title_hi',interestsList:'interests',contactTitleEn:'contact_title_en',contactTitleHi:'contact_title_hi',
+    contactIntroEn:'contact_intro_en',contactIntroHi:'contact_intro_hi',footerNoteEdit:'footer_note',privacyTextEdit:'privacy_text',disclaimerTextEdit:'disclaimer_text'
+  };
+  async function loadLayout(){
+    const {data,error}=await client.from('site_content').select('id,content').limit(1).maybeSingle();
+    if(error){say('layoutStatus',error.message);return;}
+    $('layoutForm').dataset.id=data?.id||'';
+    const c=data?.content||{};
+    Object.entries(contentFields).forEach(([id,key])=>{if($(id))$(id).value=c[key]??'';});
+    $('globalSeoTitle').value=c.seo_title||'TAZKIRA — A life in stories';
+    $('globalSeoDescription').value=c.seo_description||'TAZKIRA — A life in stories, by Danish Daneer.';
+    $('globalSeoKeywords').value=c.seo_keywords||'TAZKIRA, Danish Daneer, personal journal, stories';
+    $('globalCanonical').value=c.canonical_url||location.origin+'/';
+    $('globalOgImage').value=c.og_image_url||'';
+    $('allowIndexing').checked=c.allow_indexing!==false;
+  }
+  $('layoutForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const id=$('layoutForm').dataset.id;
+    const {data:existing,error:readError}=await client.from('site_content').select('content').eq('id',id).maybeSingle();
+    if(readError){say('layoutStatus',readError.message);return;}
+    const c=existing?.content||{};
+    Object.entries(contentFields).forEach(([field,key])=>{if($(field))c[key]=$(field).value.trim();});
+    c.seo_title=$('globalSeoTitle').value.trim();
+    c.seo_description=$('globalSeoDescription').value.trim();
+    c.seo_keywords=$('globalSeoKeywords').value.trim();
+    c.canonical_url=$('globalCanonical').value.trim();
+    c.og_image_url=$('globalOgImage').value.trim();
+    c.allow_indexing=$('allowIndexing').checked;
+    const q=id?client.from('site_content').update({content:c,updated_at:new Date().toISOString()}).eq('id',id):client.from('site_content').insert({content:c});
+    const {error}=await q;
+    if(error){say('layoutStatus',error.message);return;}
+    say('layoutStatus','Homepage content and SEO settings saved.');
+  });
   async function renderMessages(table,target){const {data,error}=await client.from(table).select('*').order('created_at',{ascending:false}).limit(100);if(error){$(target).textContent=error.message;return;}$(target).innerHTML=data.length?data.map(m=>`<article class="item"><strong>${esc(m.sender_name||'Visitor')} — ${esc(m.subject||m.feedback_type||'Message')}</strong><small>${esc(m.sender_email||'')} · ${m.created_at?new Date(m.created_at).toLocaleString():''}</small><p>${esc(m.message||'')}</p><small>Status: ${esc(m.status||'new')}</small></article>`).join(''):'Nothing here yet.';}
   async function loadMessages(){await renderMessages('contact_messages','messageList');await renderMessages('feedback_messages','feedbackList');}
   verifyAdmin().then(ok=>{if(ok)loadAll();});
