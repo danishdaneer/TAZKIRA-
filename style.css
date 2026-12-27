@@ -23,3 +23,8 @@
 .contact-card{max-width:920px;margin:auto;padding:clamp(24px,5vw,56px);border:1px solid rgba(196,167,122,.65);background:linear-gradient(145deg,#191916,#121210)}
 .feedback-modal[hidden]{display:none!important}.feedback-modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.84);padding:20px;display:grid;place-items:center}.feedback-dialog{position:relative;width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--gold);padding:clamp(22px,5vw,44px)}.feedback-close{position:absolute;right:16px;top:12px;background:transparent;color:var(--gold);border:0;font-size:28px}.footer-feedback{background:none;border:0;color:var(--muted);padding:0;font:inherit;cursor:pointer}.footer-feedback:hover{color:var(--gold)}body.modal-open{overflow:hidden}
 .previewOverlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.9);padding:3vh 3vw;overflow:auto}.previewPanel{width:min(1100px,100%);min-height:94vh;margin:auto;background:var(--panel);border:1px solid var(--gold);padding:clamp(20px,5vw,64px)}
+
+/* TAZKIRA continuous fine-gold perimeter frame */
+html{position:relative}
+body:before{content:"";position:fixed;inset:9px;z-index:9999;border:1px solid rgba(196,167,122,.72);pointer-events:none}
+@media(max-width:760px){body:before{inset:5px;border-color:rgba(196,167,122,.68)}}
