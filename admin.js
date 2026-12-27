@@ -125,6 +125,10 @@
     $('globalCanonical').value=c.canonical_url||location.origin+'/';
     $('globalOgImage').value=c.og_image_url||'';
     $('allowIndexing').checked=c.allow_indexing!==false;
+    const visible=c.section_visibility||{};
+    Object.entries({showAbout:'about',showStories:'stories',showJournal:'journal',showInterests:'interests',showContact:'contact',showPrivacy:'privacy',showDisclaimer:'disclaimer'}).forEach(([id,key])=>{if($(id))$(id).checked=visible[key]!==false;});
+    $('sectionOrder').value=(c.section_order||['about','stories','journal','interests','contact','privacy','disclaimer']).join(',');
+
   }
   $('layoutForm').addEventListener('submit',async e=>{
     e.preventDefault();
@@ -139,6 +143,11 @@
     c.canonical_url=$('globalCanonical').value.trim();
     c.og_image_url=$('globalOgImage').value.trim();
     c.allow_indexing=$('allowIndexing').checked;
+    c.section_visibility={about:$('showAbout').checked,stories:$('showStories').checked,journal:$('showJournal').checked,interests:$('showInterests').checked,contact:$('showContact').checked,privacy:$('showPrivacy').checked,disclaimer:$('showDisclaimer').checked};
+    const allowedSections=['about','stories','journal','interests','contact','privacy','disclaimer'];
+    const requested=$('sectionOrder').value.split(',').map(x=>x.trim().toLowerCase()).filter(x=>allowedSections.includes(x));
+    c.section_order=[...new Set(requested),...allowedSections.filter(x=>!requested.includes(x))];
+
     const q=id?client.from('site_content').update({content:c,updated_at:new Date().toISOString()}).eq('id',id):client.from('site_content').insert({content:c});
     const {error}=await q;
     if(error){say('layoutStatus',error.message);return;}
