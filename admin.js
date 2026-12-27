@@ -25,6 +25,27 @@
     await loadAll();
   });
   $('logout').addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
+  const previewFrame=$('homePreviewFrame');
+  $('openHomePreview').addEventListener('click',async()=>{
+    const {data:{user}}=await client.auth.getUser();
+    if(!user){say('loginError','Please sign in again to preview.');return;}
+    const {data:{session}}=await client.auth.getSession();
+    previewFrame.contentWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',accessToken:session.access_token},location.origin);
+    $('homePreview').hidden=false;
+    document.body.classList.add('preview-open');
+    previewFrame.contentWindow.location.reload();
+  });
+  $('closeHomePreview').addEventListener('click',()=>{$('homePreview').hidden=true;document.body.classList.remove('preview-open');});
+  $('previewDesktop').addEventListener('click',()=>{previewFrame.classList.remove('mobile');$('previewDesktop').classList.add('active');$('previewMobile').classList.remove('active');});
+  $('previewMobile').addEventListener('click',()=>{previewFrame.classList.add('mobile');$('previewMobile').classList.add('active');$('previewDesktop').classList.remove('active');});
+  $('refreshHomePreview').addEventListener('click',()=>previewFrame.contentWindow.location.reload());
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==previewFrame.contentWindow)return;
+    if(event.data?.type==='TAZKIRA_PREVIEW_READY'){
+      client.auth.getSession().then(({data:{session}})=>previewFrame.contentWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',accessToken:session?.access_token||''},location.origin));
+    }
+  });
+
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==b.dataset.tab);if(b.dataset.tab==='posts')loadPosts();if(b.dataset.tab==='profile')loadProfile();if(b.dataset.tab==='layout')loadLayout();if(b.dataset.tab==='messages')loadMessages();}));
   async function count(table){const {count,error}=await client.from(table).select('*',{count:'exact',head:true});return error?'—':count;}
   async function loadAll(){ $('postCount').textContent=await count('posts');$('messageCount').textContent=await count('contact_messages');$('feedbackCount').textContent=await count('feedback_messages'); }
