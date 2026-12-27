@@ -28,3 +28,12 @@
 html{position:relative}
 body:before{content:"";position:fixed;inset:9px;z-index:9999;border:2px solid rgba(196,167,122,.78);pointer-events:none}
 @media(max-width:760px){body:before{inset:5px;border-color:rgba(196,167,122,.74)}}
+
+
+/* Story excerpts and full-story navigation */
+.story-card .story-excerpt{max-height:9.2em;overflow:hidden}
+.story-card .read-more{display:inline-flex;gap:10px;align-items:center;margin:18px 14px 4px;color:var(--gold);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.story-card .read-more span{font-size:16px}
+.story-card .story-back{display:inline-block;margin:0 0 18px;color:var(--gold);font-size:10px;letter-spacing:.12em}
+.story-card.story-detail{max-width:820px;margin:0 auto}
+.story-card .story-full{white-space:pre-wrap;max-height:none;overflow:visible}
