@@ -30,7 +30,7 @@
     const {data:{user}}=await client.auth.getUser();
     if(!user){say('loginError','Please sign in again to preview.');return;}
     const {data:{session}}=await client.auth.getSession();
-    previewFrame.contentWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',accessToken:session.access_token},location.origin);
+    previewFrame.contentWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',session},location.origin);
     $('homePreview').hidden=false;
     document.body.classList.add('preview-open');
     previewFrame.contentWindow.location.reload();
@@ -42,7 +42,7 @@
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin||event.source!==previewFrame.contentWindow)return;
     if(event.data?.type==='TAZKIRA_PREVIEW_READY'){
-      client.auth.getSession().then(({data:{session}})=>previewFrame.contentWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',accessToken:session?.access_token||''},location.origin));
+      client.auth.getSession().then(({data:{session}})=>previewFrame.contentWindow.postMessage({type:'TAZKIRA_PREVIEW_AUTH',session},location.origin));
     }
   });
 
