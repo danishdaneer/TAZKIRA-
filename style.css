@@ -115,3 +115,13 @@ html:before{content:none!important}
 .story-card.story-detail .story-copy,.story-card.story-detail .story-copy.story-full{font-size:16px!important;line-height:2.1!important;letter-spacing:.005em}
 .story-card.story-detail .story-copy p{font-size:inherit!important;line-height:inherit!important}
 @media(max-width:760px){.story-card.story-detail .story-copy,.story-card.story-detail .story-copy.story-full{font-size:15px!important;line-height:2!important}}
+
+
+/* Footer social links */
+.social-icons{display:flex;align-items:center;gap:14px}
+.social-icons a{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border:1px solid var(--line);border-radius:50%;transition:color .2s,border-color .2s,background .2s}
+.social-icons a:hover{color:var(--gold);border-color:var(--gold);background:rgba(196,167,122,.08)}
+.social-icons svg{width:15px;height:15px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.social-icons a[aria-label="YouTube"] svg,.social-icons a[aria-label="Facebook"] svg,.social-icons a[aria-label="X"] svg,.social-icons a[aria-label="WhatsApp"] svg{fill:currentColor;stroke:none}
+.social-icons .social-fill,.social-icons .social-solid{fill:var(--bg);stroke:none}
+@media(max-width:760px){.social-icons{order:2;width:100%;justify-content:flex-start;gap:12px}.social-icons a{width:34px;height:34px}.social-icons svg{width:17px;height:17px}footer .footer-links{width:100%;display:flex;flex-wrap:wrap;gap:16px;align-items:center}}
