@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /admin.js
 Disallow: /supabase-config.js
 
-Sitemap: https://tazkira-git-main-danish-daneer.vercel.app/sitemap.xml
+Sitemap: https://danishdaneer.vercel.app/sitemap.xml
