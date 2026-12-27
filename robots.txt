@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /supabase-config.js
 Disallow: /admin.html
 Disallow: /admin.js
-Disallow: /supabase-config.js
 
 Sitemap: https://danishdaneer.vercel.app/sitemap.xml
