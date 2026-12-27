@@ -75,3 +75,5 @@ body:before{content:"";position:fixed;inset:9px;z-index:9999;border:2px solid rg
  .story-reading-page #mobileMenu{display:inline-block!important}
  .story-reading-page .contact-card{padding:22px 18px}
 }
+
+@media(max-width:760px){.story-reading-page .topbar nav.open{display:flex!important}}
