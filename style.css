@@ -49,3 +49,29 @@ body:before{content:"";position:fixed;inset:9px;z-index:9999;border:2px solid rg
 .story-reading-page footer{display:none!important}
 .story-reading-page .topbar{justify-content:flex-end}
 [hidden]{display:none!important}
+
+
+/* Story page keeps the site header, then continues with more stories and journal */
+.story-reading-page .topbar{display:flex!important;justify-content:space-between!important}
+.story-reading-page .topbar .brand{display:block!important}
+.story-reading-page .topbar nav{display:flex!important}
+.story-reading-page #mobileMenu{display:none!important}
+.story-reading-page footer{display:flex!important}
+.story-reading-page .story-card.story-detail .story-copy{border-right:0!important}
+.story-reading-page .more-stories-block{grid-column:1/-1;margin-top:70px;padding-top:45px;border-top:1px solid var(--line)}
+.story-reading-page .more-stories-block .section-kicker{margin-bottom:28px}
+.story-reading-page #journal{display:block!important}
+.story-reading-page #contact{display:block!important}
+.story-reading-page .contact-card{max-width:780px;margin:0 auto;padding:32px 38px;border:1px solid rgba(196,167,122,.55);background:rgba(196,167,122,.025)}
+.story-reading-page .contact-card .section-head{margin-bottom:24px}
+.story-reading-page .contact-card h2{font-size:clamp(30px,4vw,48px);margin:8px 0 12px}
+.story-reading-page .contact-card .public-form{max-width:480px;gap:12px}
+.story-reading-page .contact-card .public-form input,
+.story-reading-page .contact-card .public-form textarea{padding:10px 12px}
+.story-reading-page .contact-card .public-form textarea{rows:3}
+.story-reading-page .contact-card .public-form label{gap:5px}
+@media(max-width:760px){
+ .story-reading-page .topbar nav{display:none!important}
+ .story-reading-page #mobileMenu{display:inline-block!important}
+ .story-reading-page .contact-card{padding:22px 18px}
+}
