@@ -26,5 +26,5 @@
 
 /* TAZKIRA continuous fine-gold perimeter frame */
 html{position:relative}
-body:before{content:"";position:fixed;inset:9px;z-index:9999;border:1px solid rgba(196,167,122,.72);pointer-events:none}
-@media(max-width:760px){body:before{inset:5px;border-color:rgba(196,167,122,.68)}}
+body:before{content:"";position:fixed;inset:9px;z-index:9999;border:2px solid rgba(196,167,122,.78);pointer-events:none}
+@media(max-width:760px){body:before{inset:5px;border-color:rgba(196,167,122,.74)}}
