@@ -109,3 +109,9 @@ html:before{content:none!important}
 .story-card.story-detail{width:100%;max-width:1160px;margin:0 auto;padding:clamp(34px,5vw,68px) clamp(32px,6vw,84px)}
 .contact-open-label:after{content:none!important}
 @media(max-width:760px){.site-frame{inset:5px;border-color:rgba(196,167,122,.74)}.story-reading-page #stories.section{padding-left:5vw;padding-right:5vw}.story-card.story-detail{width:100%;max-width:none;padding:28px 22px}}
+
+
+/* More comfortable story reading typography */
+.story-card.story-detail .story-copy,.story-card.story-detail .story-copy.story-full{font-size:16px!important;line-height:2.1!important;letter-spacing:.005em}
+.story-card.story-detail .story-copy p{font-size:inherit!important;line-height:inherit!important}
+@media(max-width:760px){.story-card.story-detail .story-copy,.story-card.story-detail .story-copy.story-full{font-size:15px!important;line-height:2!important}}
