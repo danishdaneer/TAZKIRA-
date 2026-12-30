@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
     const posts = await response.json();
     const urls = posts.map((post) => {
       const identifier = post.seo_slug || post.id;
-      const loc = SITE_URL + "/?story=" + encodeURIComponent(identifier);
+      const loc = SITE_URL + "/stories/" + encodeURIComponent(identifier);
       const date = post.published_at || post.created_at;
       const lastmod = date && !Number.isNaN(Date.parse(date))
         ? "<lastmod>" + new Date(date).toISOString() + "</lastmod>"
@@ -49,6 +49,9 @@ module.exports = async function handler(req, res) {
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
       "<url><loc>" + SITE_URL + "/</loc></url>",
+      "<url><loc>" + SITE_URL + "/about</loc></url>",
+      "<url><loc>" + SITE_URL + "/privacy-policy</loc></url>",
+      "<url><loc>" + SITE_URL + "/disclaimer</loc></url>",
       ...urls,
       "</urlset>"
     ].join("");
