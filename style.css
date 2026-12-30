@@ -227,3 +227,17 @@ body.notify-open{overflow:hidden}
  .top-actions{margin-left:5px}
  .hero h1{font-size:clamp(50px,13.5vw,58px)!important}
 }
+
+
+/* Final mobile type scale: larger wordmark, quieter hero headline */
+@media(max-width:760px){
+ .brand{font-size:18px!important;letter-spacing:.23em!important}
+ .brand span{font-size:7px!important;letter-spacing:.22em!important}
+ .hero h1{font-size:clamp(48px,12.2vw,59px)!important;line-height:1!important}
+ .hero h1 em{font-size:.94em}
+}
+@media(max-width:380px){
+ .brand{font-size:16px!important;letter-spacing:.2em!important}
+ .brand span{font-size:6px!important}
+ .hero h1{font-size:clamp(45px,11.8vw,53px)!important}
+}
