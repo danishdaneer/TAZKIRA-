@@ -270,3 +270,17 @@ body.notify-open{overflow:hidden}
 .story-detail-actions svg{width:17px;height:17px;fill:currentColor;stroke:currentColor;stroke-width:1.2}
 .story-detail-actions .bookmark-icon{fill:none;stroke:currentColor;stroke-width:1.7}
 .story-share-row{display:none!important}
+
+.story-detail-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding-top:17px;border-top:1px solid rgba(196,167,122,.22)}
+.story-detail-actions a,.story-detail-actions button{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(196,167,122,.48);border-radius:50%;background:transparent;color:var(--gold);cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s,transform .2s}
+.story-detail-actions a:hover,.story-detail-actions button:hover{background:rgba(196,167,122,.13);border-color:var(--gold);transform:translateY(-2px)}
+.story-detail-actions svg{width:19px;height:19px;fill:currentColor;stroke:currentColor;stroke-width:1.15}
+.story-detail-actions .bookmark-icon{fill:none;stroke:currentColor;stroke-width:1.7}
+.story-detail-actions .story-copy-link svg{fill:none}
+.story-detail-actions .story-native-share svg{fill:none}
+.story-detail-actions .story-like svg{fill:none;stroke:currentColor;stroke-width:1.6}
+.story-detail-actions .story-like.is-liked{color:#d86b75;border-color:#d86b75;background:rgba(216,107,117,.12)}
+.story-detail-actions .story-like.is-liked svg{fill:#d86b75;stroke:#d86b75}
+.story-detail-actions .story-bookmark.is-saved .bookmark-icon{fill:var(--gold)}
+.story-like-count{min-width:18px;color:var(--gold);font-size:12px;font-variant-numeric:tabular-nums;text-align:left}
+.story-detail-actions button:disabled{opacity:.65;cursor:wait}
