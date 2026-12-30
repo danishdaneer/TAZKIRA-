@@ -1,7 +1,7 @@
 {
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/stories/:slug", "destination": "/?story=:slug" },
+    { "source": "/stories/:slug", "destination": "/index.html?story=:slug" },
     { "source": "/about", "destination": "/about.html" },
     { "source": "/privacy-policy", "destination": "/privacy-policy.html" },
     { "source": "/disclaimer", "destination": "/disclaimer.html" }
